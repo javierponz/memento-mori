@@ -98,6 +98,12 @@ npm run check:web
 
 Plain HTML, CSS, and JavaScript are enough for this interaction. Docker makes the runtime reproducible. nginx serves immutable static files efficiently. The VPS, Traefik, and TLS path already exist. A framework, API, database, authentication service, or payment flow would add failure modes and personal-data handling without solving the stated problem.
 
+## How this was made
+
+I'm a vibe coder. I decide what to build, write the spec and the rules it has to follow, and test the result until it
+does what I said. AI coding agents write the code; I don't write code by hand. Commits under my name were made by an
+agent working for me.
+
 ## License
 
 Apache-2.0. The software is provided as-is.
