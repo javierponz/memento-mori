@@ -96,7 +96,7 @@ assert.match(stack, /User value/);
 assert.match(stack, /Cost/);
 assert.match(stack, /Course fit/);
 assert.match(stack, /Backend\/API/);
-assert.match(dockerfile, /nginx:1\.27-alpine/);
+assert.match(dockerfile, /nginx:1\.30-alpine/);
 assert.match(dockerfile, /COPY app\//);
 assert.match(dockerfile, /nginx\.conf/, "the image must ship the no-store nginx config, or a future deploy can go invisible again");
 
