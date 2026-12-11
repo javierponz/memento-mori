@@ -171,9 +171,9 @@ function hydrateCountries() {
   }
 }
 
-// El país de residencia y la edad de mudanza solo importan si de verdad
-// difieren del país de nacimiento; ocultarlos por defecto evita ofrecer una
-// palanca que no está conectada a nada (misma decisión que en el widget).
+// The country of residence and the age of moving only matter if they really
+// differ from the country of birth; hiding them by default avoids offering a
+// lever that is not connected to anything (same decision as in the widget).
 function updateMoveFieldsVisibility() {
   elements.moveFields.hidden = !elements.movedCountry.checked;
 }
@@ -330,10 +330,10 @@ function applyProfileToForm(storedProfile) {
   }
 }
 
-// El "1992-06-19" es el mismo nacimiento de ejemplo con el que arranca el
-// widget nativo en su primera instalación (defaultBirthDate en
-// MementoMoriMenuBar.swift): la vista previa no es una cifra inventada para
-// la web, es literalmente lo primero que vería alguien tras instalarlo.
+// "1992-06-19" is the same example birth date the native widget starts with
+// on first install (defaultBirthDate in MementoMoriMenuBar.swift): the preview
+// is not a made-up figure for the web, it is literally the first thing someone
+// would see after installing it.
 function startPreviewCountdown() {
   const chips = document.querySelectorAll("[data-preview-countdown]");
   if (!chips.length) {
@@ -357,11 +357,11 @@ function startPreviewCountdown() {
   window.setInterval(tick, 1000);
 }
 
-// Aplica el idioma actual a todo lo que no se recalcula solo: el texto
-// estático marcado con data-i18n*, el <title>/meta description, las
-// etiquetas de país (dependen del idioma) y, si ya hay un resultado en
-// pantalla, sus fechas y textos formateados -si no se retraduce esto último
-// el resultado se queda a medio camino entre los dos idiomas.
+// Applies the current language to everything that doesn't recalculate itself:
+// the static text marked with data-i18n*, the <title>/meta description, the
+// country labels (they depend on the language) and, if a result is already on
+// screen, its formatted dates and texts -if the latter isn't retranslated, the
+// result ends up halfway between the two languages.
 function applyTranslations(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;

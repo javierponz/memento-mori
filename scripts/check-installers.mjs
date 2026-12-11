@@ -75,9 +75,9 @@ assert.match(macInstall, /APP_BUNDLE="\$\{HOME\}\/Applications\/\$\{APP_NAME\}\.
 assert.match(macInstall, /cp -R "\$\{ROOT_DIR\}\/native"/);
 assert.match(macInstall, /cp -R "\$\{ROOT_DIR\}\/docs"/);
 assert.match(macInstall, /swiftc "\$\{ROOT_DIR\}\/native\/macos\/MementoMoriMenuBar\.swift"/);
-// Los .strings tienen que llegar a Contents/Resources/<lang>.lproj dentro del
-// bundle -no basta con que vivan en el repo- o NSLocalizedString no los
-// encuentra en tiempo de ejecución.
+// The .strings files must end up in Contents/Resources/<lang>.lproj inside the
+// bundle -it is not enough for them to live in the repo- or NSLocalizedString
+// won't find them at runtime.
 assert.match(macInstall, /cp -R "\$\{ROOT_DIR\}\/native\/macos\/Localization\/en\.lproj" "\$\{CONTENTS\}\/Resources\/en\.lproj"/);
 assert.match(macInstall, /cp -R "\$\{ROOT_DIR\}\/native\/macos\/Localization\/es\.lproj" "\$\{CONTENTS\}\/Resources\/es\.lproj"/);
 assert.match(macInstall, /CFBundleLocalizations/);
@@ -95,9 +95,9 @@ assert.doesNotMatch(macInstall, /curl|wget|Invoke-WebRequest|analytics|telemetry
 const macSource = read("native/macos/MementoMoriMenuBar.swift");
 assert.match(macSource, /NSStatusBar\.system\.statusItem/);
 assert.match(macSource, /NSMenu/);
-// Los ajustes viven dentro del propio menú desplegable (sliders y segmented
-// controls embebidos vía NSMenuItem.view), no en una ventana aparte: ya no
-// hay una palabra "Settings" que buscar, así que se comprueba la sustancia.
+// Settings live inside the dropdown menu itself (sliders and segmented
+// controls embedded via NSMenuItem.view), not in a separate window: there is no
+// "Settings" word to look for anymore, so we check the substance instead.
 assert.match(macSource, /NSSlider/);
 assert.match(macSource, /NSStepper/);
 assert.match(macSource, /UserDefaults/);
@@ -107,11 +107,11 @@ if (process.platform === "darwin" && available("swiftc", ["--version"])) {
   run("swiftc", ["native/macos/MementoMoriMenuBar.swift", "-o", "/tmp/memento-mori-menubar-check"]);
 }
 
-// Toda clave que L(...) pueda pedir en tiempo de ejecución debe existir en
-// los dos idiomas, con las mismas claves en ambos ficheros. Si un traductor
-// futuro añade una clave a uno y se olvida del otro, NSLocalizedString
-// devuelve la propia clave en pantalla en vez de fallar de forma ruidosa —
-// por eso esto se comprueba aquí y no se confía en verlo a simple vista.
+// Every key that L(...) can request at runtime must exist in both languages,
+// with the same keys in both files. If a future translator adds a key to one
+// and forgets the other, NSLocalizedString returns the key itself on screen
+// instead of failing loudly —
+// that is why this is checked here instead of trusting a visual check.
 function stringsKeys(text) {
   return new Set([...text.matchAll(/^"((?:[^"\\]|\\.)*)"\s*=/gm)].map(([, k]) => k));
 }
@@ -127,27 +127,27 @@ for (const key of esKeys) {
   assert.ok(enKeys.has(key), `en.lproj/Localizable.strings is missing "${key}"`);
 }
 
-// Reconstruye todas las claves que el código puede llegar a pedir y las
-// compara con el .strings en los dos sentidos. En los dos, porque los dos
-// fallos han ocurrido de verdad al reescribir esta pantalla: renombrar una
-// fila y olvidar la clave nueva (sale la clave cruda en pantalla), y quitar
-// una fila dejando la clave vieja muerta en el fichero.
+// Rebuilds every key the code can request and compares them with the .strings
+// file in both directions. Both, because both failures have actually happened
+// when rewriting this screen: renaming a row and forgetting the new key (the raw
+// key shows on screen), and removing a row and leaving the old key dead in the
+// file.
 const runtimeKeys = new Set();
 
 // L("literal")
 for (const [, k] of macSource.matchAll(/\bL\("([^"$\\]+)"\)/g)) runtimeKeys.add(k);
-// labelKey que se pasan como variable: tuplas ("sex", "Sex") y countryRow(labelKey: "Born in", ...)
+// labelKey passed as a variable: tuples ("sex", "Sex") and countryRow(labelKey: "Born in", ...)
 for (const [, k] of macSource.matchAll(/\("\w+", "([^"]+)"\)/g)) runtimeKeys.add(k);
 for (const [, k] of macSource.matchAll(/labelKey: "([^"]+)"/g)) runtimeKeys.add(k);
-// nombres de país: el label inglés del Baseline es a la vez la clave
+// country names: the English Baseline label is also the key
 for (const [, k] of macSource.matchAll(/Baseline\(label: "([^"]+)"/g)) runtimeKeys.add(k);
-// opciones de cada factor: clave "<factor>.<valor>"
+// options of each factor: key "<factor>.<value>"
 for (const [, factor, body] of macSource.matchAll(/"(\w+)": \[\n((?:\s*FactorOption[^\]]*?\n)+)\s*\]/g)) {
   for (const [, value] of body.matchAll(/FactorOption\(value: "(\w+)"/g)) {
     runtimeKeys.add(`${factor}.${value}`);
   }
 }
-// frases: los dos grupos y su número de variantes salen del propio código
+// quotes: the two groups and their number of variants come from the code itself
 const quoteCounts = macSource.match(/let regularCount = (\d+)[\s\S]*?let lateCount = (\d+)/);
 assert.ok(quoteCounts, "could not read the reflection quote counts from the source");
 for (const [pool, count] of [["regular", +quoteCounts[1]], ["late", +quoteCounts[2]]]) {

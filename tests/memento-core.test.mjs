@@ -20,10 +20,10 @@ const webProfile = {
   currentCountry: "ESP"
 };
 
-// Los seis factores por defecto (DEFAULT_FACTORS) tienen que ser exactamente
-// los mismos que el widget nativo usa en primera instalación: si uno de los
-// dos se cambia sin el otro, la web y el widget dejan de estar de acuerdo en
-// la misma fecha de nacimiento con los mismos ajustes.
+// The six default factors (DEFAULT_FACTORS) must be exactly the same as the
+// ones the native widget uses on first install: if one of the two is changed
+// without the other, the web and the widget stop agreeing on the same birth
+// date with the same settings.
 assert.deepEqual(DEFAULT_FACTORS, {
   sex: "male",
   sleep: "stable",

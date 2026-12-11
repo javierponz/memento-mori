@@ -75,15 +75,15 @@ assert.doesNotMatch(copiedSummary[1], /birthDate|birth-date/);
 
 assert.match(requirements, /Add no backend, database, authentication, payment/);
 assert.doesNotMatch(html, /<script[^>]+https?:\/\//);
-// La versión anterior prohibía la palabra "analytics" a secas, lo que en
-// español nunca chocaba con nada (la copia decía "analítica") pero rompe en
-// cuanto la página en inglés dice honestamente "no analytics" -exactamente
-// la frase que este chequeo debería aprobar, no bloquear-. Lo que de verdad
-// hay que impedir es un fragmento de tracker real, no la palabra en prosa.
+// The previous version banned the bare word "analytics", which never clashed
+// with anything in Spanish (the copy said "analítica") but breaks as soon as
+// the English page honestly says "no analytics" -exactly the phrase this check
+// should pass, not block-. What really must be prevented is a real tracker
+// snippet, not the word in prose.
 assert.doesNotMatch(html, /google-analytics|googletagmanager|gtag\(|fbq\(|plausible\.io|<img[^>]+pixel/i);
 
-// La web es la demo, el widget es el producto: la página tiene que apuntar
-// al repositorio para que quien pruebe la web pueda instalarlo.
+// The web is the demo, the widget is the product: the page must point to the
+// repository so that whoever tries the web can install it.
 assert.match(html, /id="descargar"/);
 assert.match(html, /github\.com\/ponzgpt\/memento-mori/);
 

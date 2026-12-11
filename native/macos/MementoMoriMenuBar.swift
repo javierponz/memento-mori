@@ -3,16 +3,16 @@ import Foundation
 
 private let secondsPerYear = 365.2425 * 24.0 * 60.0 * 60.0
 
-/// Localiza una cadena de la interfaz. Usa el mecanismo estándar de Apple:
-/// Contents/Resources/en.lproj/Localizable.strings y es.lproj/Localizable.strings
-/// dentro del .app bundle (los copia installers/macos/install.sh), así que el
-/// sistema elige el idioma según la preferencia del usuario sin más código.
+/// Localizes an interface string. Uses Apple's standard mechanism:
+/// Contents/Resources/en.lproj/Localizable.strings and es.lproj/Localizable.strings
+/// inside the .app bundle (installers/macos/install.sh copies them), so the
+/// system picks the language from the user's preference with no extra code.
 private func L(_ key: String) -> String {
     NSLocalizedString(key, bundle: .main, comment: "")
 }
 
 private struct Baseline {
-    /// Nombre en inglés, usado también como clave de localización.
+    /// English name, also used as the localization key.
     let label: String
     let years: Double
 }
@@ -43,14 +43,14 @@ private struct FactorOption {
     let years: Double
 }
 
-// Sin opción de "saltar": cada factor pide una respuesta real. El orden de
-// cada lista es el orden en que se ve en su control — para los sliders es
-// además el propio espectro (sedentario -> atlético), así que no se puede
-// reordenar solo por conveniencia del valor por defecto; el valor por
-// defecto de cada factor vive aparte, en defaultFactors. Las etiquetas no se
-// guardan aquí: se localizan bajo la clave "<factor>.<value>" (optionLabel).
-// Sexo/sueño/salud son categorías sin orden natural (segmented control);
-// ejercicio/alcohol/tabaco sí son un espectro, por eso son sliders.
+// No "skip" option: each factor asks for a real answer. The order of
+// each list is the order shown in its control — for the sliders it is
+// also the spectrum itself (sedentary -> athletic), so it cannot be
+// reordered just for the convenience of the default value; the default
+// value of each factor lives separately, in defaultFactors. Labels are not
+// stored here: they are localized under the key "<factor>.<value>" (optionLabel).
+// Sex/sleep/health are categories with no natural order (segmented control);
+// exercise/alcohol/tobacco are a spectrum, hence they are sliders.
 private let factorOptions: [String: [FactorOption]] = [
     "sex": [
         FactorOption(value: "male", years: -2.4),
@@ -92,16 +92,16 @@ private func optionLabel(_ factorKey: String, _ value: String) -> String {
     L("\(factorKey).\(value)")
 }
 
-// Punto de partida en la primera instalación y al pulsar "Reset defaults":
-// el más frecuente/típico de cada escala, no necesariamente el mejor.
+// Starting point on first install and when pressing "Reset defaults":
+// the most common/typical value of each scale, not necessarily the best.
 private let defaultFactors: [String: String] = [
     "sex": "male", "sleep": "stable", "exercise": "moderate",
     "drinking": "light", "smoking": "never", "health": "none"
 ]
 
-// Filas con segmented control (categorías sin orden) frente a filas con
-// slider (espectro). El orden aquí es el orden en que aparecen en el menú.
-// La segunda posición de cada tupla es la clave de localización de la etiqueta.
+// Rows with a segmented control (unordered categories) versus rows with a
+// slider (spectrum). The order here is the order they appear in the menu.
+// The second element of each tuple is the localization key of the label.
 private let segmentedFactors: [(key: String, labelKey: String)] = [
     ("sex", "Sex"), ("sleep", "Sleep"), ("health", "Health")
 ]
@@ -115,10 +115,10 @@ private struct Profile {
     var currentCountry: String
     var moveAge: Double
     var factors: [String: String]
-    // Qué se enseña en la barra de menús. Los años no se pueden apagar: son
-    // el suelo del contador, y una cuenta atrás que no cuenta nada no es una
-    // cuenta atrás. Todo lo demás es elección de cada uno, entre ocupar tres
-    // caracteres u ocupar media barra.
+    // What is shown in the menu bar. Years cannot be turned off: they are
+    // the floor of the counter, and a countdown that counts nothing is not a
+    // countdown. Everything else is each user's choice, from taking up three
+    // characters to taking up half the bar.
     var showDays: Bool
     var showHours: Bool
     var showMinutes: Bool
@@ -156,23 +156,23 @@ private func addYears(_ years: Double, to date: Date) -> Date {
     date.addingTimeInterval(years * secondsPerYear)
 }
 
-/// Calendario en UTC: la fecha de nacimiento se guarda como instante absoluto,
-/// así que hay que leer/escribir sus componentes en la misma zona horaria con
-/// la que se construyó (ver defaultBirthDate), o el día se corre al cambiar
-/// de huso horario.
+/// Calendar in UTC: the birth date is stored as an absolute instant,
+/// so its components must be read/written in the same time zone it was
+/// built with (see defaultBirthDate), or the day shifts when the time
+/// zone changes.
 private func utcCalendar() -> Calendar {
     var cal = Calendar(identifier: .gregorian)
     cal.timeZone = TimeZone(secondsFromGMT: 0)!
     return cal
 }
 
-/// Cuenta atrás con granularidad configurable. Los años son la base fija; días,
-/// horas, minutos y segundos son independientes entre sí porque en el menú cada
-/// uno tiene su propio interruptor. El sufijo de año se localiza (y/a); el
-/// resto -d/h/m/s- coincide en inglés y en español, así que se deja literal.
+/// Countdown with configurable granularity. Years are the fixed base; days,
+/// hours, minutes and seconds are independent of each other because the menu has
+/// a separate toggle for each. The year suffix is localized (y/a); the
+/// rest -d/h/m/s- is the same in English and Spanish, so it is left literal.
 ///
-/// El porcentaje y la fecha de muerte no salen de aquí: son piezas aparte que
-/// compone quien pinta la barra, porque cada una tiene su propio interruptor.
+/// The percentage and the death date do not come from here: they are separate pieces
+/// composed by whoever draws the bar, because each has its own toggle.
 private func formatCountdown(_ secondsValue: TimeInterval, showDays: Bool, showHours: Bool,
                              showMinutes: Bool, showSeconds: Bool) -> String {
     var seconds = Int(abs(secondsValue))
@@ -195,15 +195,15 @@ private func formatCountdown(_ secondsValue: TimeInterval, showDays: Bool, showH
     return prefix + parts.joined(separator: " ")
 }
 
-/// Calavera mínima, dibujada como imagen template para que la barra la tiña
-/// sola en claro y en oscuro. No es skull-and-crossbones: docs/apple-platform-plan.md
-/// pide un emblema sobrio, así que solo hay cráneo, cuencas y mandíbula.
+/// Minimal skull, drawn as a template image so the menu bar tints it
+/// on its own in light and dark. It is not skull-and-crossbones: docs/apple-platform-plan.md
+/// asks for a sober emblem, so there is only the cranium, eye sockets and jaw.
 ///
-/// Esta geometría es la fuente canónica del emblema del proyecto: el mismo
-/// trazado (proporciones relativas al width/height) se reproduce en
-/// assets/skull.svg para generar el .ico de Windows y cualquier otro export,
-/// de modo que las tres plataformas compartan el mismo dibujo hasta donde su
-/// superficie lo permite.
+/// This geometry is the canonical source of the project's emblem: the same
+/// path (proportions relative to width/height) is reproduced in
+/// assets/skull.svg to generate the Windows .ico and any other export,
+/// so that the three platforms share the same drawing as far as their
+/// surface allows.
 private func skullImage(height: CGFloat = 15) -> NSImage {
     let width = height * 0.80
     let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
@@ -219,8 +219,8 @@ private func skullImage(height: CGFloat = 15) -> NSImage {
                                xRadius: width * 0.14, yRadius: height * 0.10)
         jaw.fill()
 
-        // Las cuencas y la nariz se perforan en negativo: así el glifo sigue
-        // siendo una sola silueta y no depende del color de fondo.
+        // The eye sockets and nose are punched out in negative: that way the glyph stays
+        // a single silhouette and does not depend on the background color.
         NSGraphicsContext.current?.compositingOperation = .destinationOut
         NSColor.black.setFill()
 
@@ -238,8 +238,8 @@ private func skullImage(height: CGFloat = 15) -> NSImage {
         nose.close()
         nose.fill()
 
-        // Una sola muesca central para la dentadura: a 15 pt dos muescas caen
-        // por debajo del píxel y se empastan en una mancha gris.
+        // A single central notch for the teeth: at 15 pt two notches fall
+        // below the pixel and clog into a gray smudge.
         NSBezierPath(rect: NSRect(x: width * 0.47, y: 0, width: width * 0.08,
                                   height: height * 0.22)).fill()
         return true
@@ -276,15 +276,15 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var profile: Profile
     private let dateFormatter: DateFormatter
 
-    // Referencias vivas: el menú se construye una sola vez. Cada segundo, o
-    // cuando cambia un ajuste, solo se muta el contenido de estas vistas, sin
-    // reconstruir el menú — reconstruirlo cada segundo tiraría al suelo un
-    // slider a medio arrastrar si el menú estuviera abierto en ese instante.
+    // Live references: the menu is built only once. Every second, or
+    // when a setting changes, only the contents of these views are mutated, without
+    // rebuilding the menu — rebuilding it every second would knock down a
+    // slider mid-drag if the menu were open at that moment.
     private var headerBigLabel: NSTextField!
     private var headerMetaLabel: NSTextField!
     private var quoteLabel: NSTextField!
-    // Etiqueta de valor en vivo por control: factores de estilo de vida,
-    // países y los tres campos de la fecha de nacimiento.
+    // Live value label per control: lifestyle factors,
+    // countries and the three birth date fields.
     private var valueLabels: [String: NSTextField] = [:]
     private var controlRefs: [String: NSControl] = [:]
     private var displayToggle: NSSegmentedControl!
@@ -312,9 +312,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshHeader()
         statusItem.menu = menu
 
-        // .common (no solo .default) para que el contador siga latiendo
-        // incluso con el menú abierto: la cuenta atrás no se detiene por
-        // estar mirándola, que es justo la idea.
+        // .common (not just .default) so the counter keeps ticking
+        // even with the menu open: the countdown does not stop because
+        // you are looking at it, which is exactly the point.
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
         }
@@ -340,8 +340,8 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             showMinutes: defaults.object(forKey: "showMinutes") as? Bool ?? true,
             showSeconds: defaults.object(forKey: "showSeconds") as? Bool ?? true,
             showPercent: defaults.object(forKey: "showPercent") as? Bool ?? true,
-            // La fecha de muerte viene apagada: es la pieza más larga con
-            // diferencia y ya está siempre visible al abrir el menú.
+            // The death date starts off: it is by far the longest piece and
+            // is already always visible when the menu opens.
             showDeathDate: defaults.object(forKey: "showDeathDate") as? Bool ?? false
         )
     }
@@ -391,13 +391,13 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshHeader()
     }
 
-    /// Se llama cada segundo y cada vez que cambia un ajuste. Solo muta texto
-    /// en vistas que ya existen — nunca reconstruye el menú.
+    /// Called every second and every time a setting changes. Only mutates text
+    /// in views that already exist — never rebuilds the menu.
     private func refreshHeader() {
         let e = estimate()
         let pct = "\(Int(round(e.progress * 100)))%"
 
-        // La barra enseña lo que cada uno haya elegido enseñar.
+        // The bar shows whatever each user has chosen to show.
         var barParts = [formatCountdown(e.remaining, showDays: profile.showDays,
                                         showHours: profile.showHours,
                                         showMinutes: profile.showMinutes,
@@ -406,9 +406,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if profile.showDeathDate { barParts.append(dateFormatter.string(from: e.deathDate)) }
         statusItem.button?.title = " " + barParts.joined(separator: " · ")
 
-        // El menú desplegado enseña siempre todo: los interruptores dicen
-        // "mostrar en la barra", así que apagar algo ahí no debería esconder
-        // el dato en el único sitio donde se va a mirar a propósito.
+        // The dropdown menu always shows everything: the toggles say
+        // "show in the bar", so turning something off there should not hide
+        // the data in the one place where it will be looked at on purpose.
         let full = formatCountdown(e.remaining, showDays: true, showHours: true,
                                    showMinutes: true, showSeconds: true)
         headerBigLabel?.stringValue = "\(full) · \(pct)"
@@ -424,7 +424,7 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshHeader()
     }
 
-    // MARK: - Construcción del menú (una sola vez)
+    // MARK: - Menu construction (only once)
 
     private func buildMenu() {
         menu.addItem(headerItem())
@@ -432,8 +432,8 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         // "Born on 15 November 1990" / "Born in ESP" / "Living in GBR" /
-        // "Since age 28": las cuatro filas se leen como una frase, en ese
-        // orden, en vez de como cuatro ajustes sueltos.
+        // "Since age 28": the four rows read as one sentence, in that
+        // order, instead of as four loose settings.
         menu.addItem(sectionLabel(L("Profile")))
         menu.addItem(birthDateRow())
         menu.addItem(countryRow(labelKey: "Born in", key: "birthCountry",
@@ -495,11 +495,11 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func headerItem() -> NSMenuItem {
-        // La línea meta puede envolver a dos líneas (fecha + procedencia no
-        // siempre caben en una sola a este ancho, sobre todo en español, que
-        // tiende a ser más largo): el contenedor tiene que ser lo bastante
-        // alto para las dos, o su primera línea queda tapada por la fila de
-        // abajo -exactamente el bug que se corrige aquí.
+        // The meta line can wrap to two lines (date + origin do not
+        // always fit on one at this width, especially in Spanish, which
+        // tends to be longer): the container must be tall enough for
+        // both, or its first line gets covered by the row
+        // below -exactly the bug being fixed here.
         let container = rowContainer(height: 78)
         let big = label("", size: 17, weight: .semibold)
         big.font = NSFont.monospacedDigitSystemFont(ofSize: 16, weight: .semibold)
@@ -518,9 +518,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func quoteItem() -> NSMenuItem {
-        // Igual que arriba: el contenedor tiene que cubrir las dos líneas que
-        // el campo puede llegar a envolver, o su primera línea se solapa con
-        // la fila de encima.
+        // Same as above: the container must cover the two lines the
+        // field may wrap to, or its first line overlaps with
+        // the row above.
         let container = rowContainer(height: 40)
         let field = label(reflectionText(now: Date()), size: 11, color: .secondaryLabelColor)
         field.frame = NSRect(x: menuPad, y: 2, width: menuInnerWidth, height: 34)
@@ -532,22 +532,22 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return wrap(container)
     }
 
-    // MARK: - Fecha de nacimiento (steppers, no NSDatePicker)
+    // MARK: - Birth date (steppers, not NSDatePicker)
     //
-    // Un NSDatePicker de estilo texto necesita pasar a ser first responder
-    // para editar el texto, y eso no llega a funcionar de forma fiable
-    // dentro de la vista de un NSMenuItem: el bucle de tracking del menú no
-    // le cede el foco de teclado. Tres NSStepper (día/mes/año) no necesitan
-    // editar texto ni abrir una superposición propia, así que funcionan
-    // exactamente igual que los sliders de Lifestyle.
+    // A text-style NSDatePicker needs to become first responder
+    // to edit its text, and that does not work reliably
+    // inside an NSMenuItem's view: the menu's tracking loop does not
+    // hand it keyboard focus. Three NSSteppers (day/month/year) do not need to
+    // edit text or open their own overlay, so they work
+    // exactly like the Lifestyle sliders.
 
     /// "Born on  [15] [November] [1990]".
     ///
-    /// El mes va por nombre y no por número a propósito: 11/09 es el 11 de
-    /// septiembre para un español y el 9 de noviembre para un estadounidense,
-    /// y esta app se lee en los dos idiomas. Los nombres salen de
-    /// standaloneMonthSymbols, así que ya vienen traducidos por el sistema y
-    /// no hay que mantenerlos en el .strings.
+    /// The month is shown by name and not by number on purpose: 11/09 is 11
+    /// September for a Spaniard and 9 November for an American,
+    /// and this app is read in both languages. The names come from
+    /// standaloneMonthSymbols, so they are already translated by the system and
+    /// do not need to be maintained in the .strings.
     private func birthDateRow() -> NSMenuItem {
         let container = rowContainer(height: 30)
         let lbl = label(L("Born on"))
@@ -578,9 +578,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return symbols[month - 1].capitalized
     }
 
-    /// Días reales del mes: sin esto, poner 31 y luego mover el mes a febrero
-    /// daba un 31 de febrero que Foundation normalizaba en silencio al 3 de
-    /// marzo, moviendo la fecha de nacimiento sin avisar.
+    /// Actual days of the month: without this, setting 31 and then moving the month to February
+    /// gave a 31 February that Foundation silently normalized to 3
+    /// March, moving the birth date without warning.
     private func daysInMonth(month: Int, year: Int) -> Int {
         var comps = DateComponents()
         comps.year = year
@@ -592,8 +592,8 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return range.count
     }
 
-    /// Crea el par valor+stepper de una parte de la fecha y devuelve la x
-    /// donde debería empezar el siguiente elemento de la fila.
+    /// Creates the value+stepper pair for one part of the date and returns the x
+    /// where the next element of the row should start.
     @discardableResult
     private func stepperField(text: String, value: Int, x: CGFloat, valueWidth: CGFloat,
                               alignment: NSTextAlignment, minVal: Int, maxVal: Int, wraps: Bool,
@@ -618,25 +618,25 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return x + valueWidth + 2 + 19 + 8
     }
 
-    // MARK: - País de nacimiento / residencia
+    // MARK: - Country of birth / residence
     //
-    // Antes eran sliders, y era un abuso del control: un país no está "entre"
-    // otros dos, así que deslizar de la media mundial a Brasil pasando por
-    // Alemania no significa nada. Lo puse así solo porque un NSPopUpButton
-    // necesita abrir su propio menú superpuesto sobre el menú que ya está en
-    // tracking, y eso no funciona dentro de la vista de un NSMenuItem.
+    // These used to be sliders, which was a misuse of the control: a country is not "between"
+    // two others, so sliding from the world average to Brazil by way of
+    // Germany means nothing. I did it that way only because an NSPopUpButton
+    // needs to open its own menu overlaid on the menu that is already
+    // tracking, and that does not work inside an NSMenuItem's view.
     //
-    // El segmented control sí es el control correcto para un conjunto pequeño
-    // y sin orden: enseña las ocho opciones a la vez, se elige con un clic y
-    // no finge una escala que no existe. Los segmentos llevan el código del
-    // Banco Mundial -que es la fuente del dato- y el nombre completo del
-    // seleccionado se lee a la derecha de la etiqueta.
+    // The segmented control is the right control for a small, unordered
+    // set: it shows all eight options at once, picks with one click and
+    // does not pretend to a scale that does not exist. The segments carry the
+    // World Bank code -which is the data source- and the full name of the
+    // selected one is read to the right of the label.
 
-    // makeSegmentedControl y makeSlider concentran la configuración que
-    // countryRow/segmentedFactorRow y moveAgeRow/sliderFactorRow repetían
-    // cada una por su lado (estilo, reparto de ancho, identifier,
-    // target/action, alta en controlRefs): antes cualquier fila nueva tenía
-    // que copiar ese bloque entero para no olvidarse de una línea.
+    // makeSegmentedControl and makeSlider centralize the configuration that
+    // countryRow/segmentedFactorRow and moveAgeRow/sliderFactorRow each repeated
+    // on their own (style, width distribution, identifier,
+    // target/action, registration in controlRefs): before, any new row had
+    // to copy that whole block so as not to forget a line.
 
     @discardableResult
     private func makeSegmentedControl(frame: NSRect, labels: [String], selectedIndex: Int,
@@ -688,8 +688,8 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func countryRow(labelKey: String, key: String, selected: String) -> NSMenuItem {
         let container = rowContainer(height: 46)
 
-        // La etiqueta ocupa hasta x=146 y el nombre del país arranca en 170:
-        // con 150 y 170 se solapaban doce puntos.
+        // The label extends to x=146 and the country name starts at 170:
+        // with 150 and 170 they overlapped by twelve points.
         let lbl = label(L(labelKey))
         lbl.frame = NSRect(x: menuPad, y: 26, width: 130, height: 16)
         container.addSubview(lbl)
@@ -707,10 +707,10 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return wrap(container)
     }
 
-    /// Solo aparece cuando los dos países difieren: si naciste y vives en el
-    /// mismo sitio, la edad de mudanza no entra en el cálculo (el peso de
-    /// migración es 0), así que enseñar el control sería ofrecer una palanca
-    /// que no está conectada a nada.
+    /// Only appears when the two countries differ: if you were born and live in the
+    /// same place, the move age does not enter the calculation (the migration
+    /// weight is 0), so showing the control would offer a lever
+    /// that is not connected to anything.
     private func moveAgeRow() -> NSMenuItem {
         let container = rowContainer(height: 40)
         let lbl = label(L("Since age"))
@@ -770,9 +770,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return wrap(container)
     }
 
-    /// Seis interruptores: cuántas unidades de la cuenta atrás se ven, más el
-    /// porcentaje y la fecha de muerte. A dos líneas -etiqueta arriba, control
-    /// a todo el ancho abajo- porque seis segmentos no caben en media fila.
+    /// Six toggles: how many countdown units are shown, plus the
+    /// percentage and the death date. On two lines -label on top, control
+    /// at full width below- because six segments do not fit in half a row.
     private func displayTogglesRow() -> NSMenuItem {
         let container = rowContainer(height: 48)
         let lbl = label(L("Show in menu bar"))
@@ -785,9 +785,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         seg.segmentCount = 6
         seg.trackingMode = .selectAny
         seg.font = NSFont.systemFont(ofSize: 11)
-        // D/H/M/S: iniciales de días/horas/minutos/segundos, iguales en inglés
-        // y en español (día, hora, minuto, segundo). El % tampoco cambia. Solo
-        // la fecha necesita traducción.
+        // D/H/M/S: initials of days/hours/minutes/seconds, the same in English
+        // and Spanish (día, hora, minuto, segundo). The % does not change either. Only
+        // the date needs translation.
         let labels = ["D", "H", "M", "S", "%", L("toggle.date")]
         for i in 0..<labels.count {
             seg.setLabel(labels[i], forSegment: i)
@@ -829,9 +829,9 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         syncControlsToProfile()
     }
 
-    /// Reset defaults es el único punto donde varios controles cambian a la
-    /// vez desde fuera; en vez de reconstruir el menú, se reescribe el valor
-    /// mostrado de cada control ya existente.
+    /// Reset defaults is the only place where several controls change at
+    /// once from outside; instead of rebuilding the menu, the displayed value
+    /// of each existing control is rewritten.
     private func syncControlsToProfile() {
         let comps = utcCalendar().dateComponents([.day, .month, .year], from: profile.birthDate)
         let month = comps.month ?? 1
@@ -882,13 +882,13 @@ final class MementoApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func birthDatePartChanged(_ sender: NSStepper) {
-        _ = sender  // los tres steppers se leen juntos desde controlRefs
+        _ = sender  // the three steppers are read together from controlRefs
         let month = (controlRefs["birthMonth"] as? NSStepper)?.integerValue ?? 1
         let year = (controlRefs["birthYear"] as? NSStepper)?.integerValue ?? 1990
 
-        // Al cambiar de mes o de año el tope de días cambia con él, así que se
-        // reajusta el stepper del día y, si el día elegido ya no existe en ese
-        // mes, se recorta a la baja en vez de dejar que la fecha se desplace.
+        // When the month or year changes, the day cap changes with it, so the
+        // day stepper is readjusted and, if the chosen day no longer exists in that
+        // month, it is clamped down instead of letting the date shift.
         let maxDay = daysInMonth(month: month, year: year)
         let dayStepper = controlRefs["birthDay"] as? NSStepper
         dayStepper?.maxValue = Double(maxDay)

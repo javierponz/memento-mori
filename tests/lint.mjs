@@ -20,10 +20,10 @@ function walk(directory) {
   }
 }
 
-// Binario si aparece un byte NUL en los primeros 8000 bytes: el mismo
-// heurístico que usa git. Una lista de extensiones se queda corta en cuanto
-// aparece un formato nuevo (.ico rompió esto una vez); comprobar el
-// contenido en vez de la extensión no depende de mantener esa lista.
+// Binary if a NUL byte appears in the first 8000 bytes: the same heuristic
+// git uses. A list of extensions falls short as soon as a new format appears
+// (.ico broke this once); checking the content instead of the extension does
+// not depend on maintaining that list.
 function isBinary(path) {
   const buffer = readFileSync(path);
   return buffer.subarray(0, 8000).includes(0);
@@ -51,21 +51,21 @@ assert.match(html, /<title>Memento Mori · Your time in perspective<\/title>/);
 assert.match(html, new RegExp(`styles\\.css\\?v=${pkg.version.replaceAll(".", "\\.")}`));
 assert.match(html, new RegExp(`main\\.js\\?v=${pkg.version.replaceAll(".", "\\.")}`));
 assert.equal((html.match(/<h1/g) || []).length, 1, "the page needs one h1");
-// La web ya no es "texto sin arte": ahora enseña el mismo emblema que la
-// barra de menús, para que se reconozca como el mismo producto. Lo que
-// guardamos aquí no es "cero SVG" sino "solo ese glifo canónico" -la misma
-// geometría que assets/skull.svg y skullImage() en Swift-, no una librería de
-// iconos que se cuele con el tiempo.
+// The web is no longer "text without art": it now shows the same emblem as the
+// menu bar, so it is recognised as the same product. What we guard here is not
+// "zero SVG" but "only that canonical glyph" -the same geometry as
+// assets/skull.svg and skullImage() in Swift-, not an icon library creeping in
+// over time.
 const svgCount = (html.match(/<svg\b/gi) || []).length;
-// Tres chips de vista previa (macOS/Windows/Waybar) + la marca del header +
-// el emblema grande del orb + la marca pequeña del footer.
+// Three preview chips (macOS/Windows/Waybar) + the header mark +
+// the large orb emblem + the small footer mark.
 assert.equal(svgCount, 6, "expected exactly the six canonical skull glyphs, no other inline SVG");
 const skullMarkers = (html.match(/cx="20\.8" cy="38" r="12"/g) || []).length;
 assert.equal(skullMarkers, svgCount, "every inline <svg> must be the canonical skull glyph, not other artwork");
 assert.doesNotMatch(`${html}\n${main}`, /component workbench|preview harness|teleprompter/i);
-// El widget es el producto principal; la web es su demo online y usa
-// deliberadamente el mismo modelo, factores de estilo de vida incluidos
-// (ver docs/product-requirements.md). Ya no se prohíben aquí.
+// The widget is the main product; the web is its online demo and deliberately
+// uses the same model, lifestyle factors included
+// (see docs/product-requirements.md). They are no longer banned here.
 assert.match(html, /og\.png/);
 assert.match(main, /PROFILE_STORAGE_KEY/);
 assert.match(main, /INTENTION_STORAGE_KEY/);

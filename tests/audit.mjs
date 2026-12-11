@@ -40,14 +40,14 @@ const dockerfile = read("Dockerfile");
 const pkg = JSON.parse(read("package.json"));
 
 assert.equal(pkg.version, "2.0.0");
-// Antes esto fijaba un valor literal ("debe ser exactamente 2.0.0-r2"), así
-// que dejó de significar nada en cuanto alguien desplegó sin acordarse de
-// tocar esta línea a la vez -lo que de hecho ocurrió: producción sirvió
-// JS/CSS obsoletos durante un despliegue entero porque la cadena de caché no
-// había cambiado-. La comprobación real no es "coincide con un texto fijo"
-// sino "main.js, memento-core.js y styles.css usan la misma versión que
-// cambia en cada release"; nginx.conf ya sirve todo con no-store, así que
-// esto queda como cinturón y tirantes, no como único mecanismo.
+// This used to pin a literal value ("must be exactly 2.0.0-r2"), so it stopped
+// meaning anything as soon as someone deployed without remembering to touch
+// this line at the same time -which actually happened: production served stale
+// JS/CSS for an entire deploy because the cache string hadn't changed-. The
+// real check is not "matches a fixed text" but "main.js, memento-core.js and
+// styles.css use the same version, which changes on every release"; nginx.conf
+// already serves everything with no-store, so this is belt and braces, not the
+// only mechanism.
 const versionMatch = html.match(/main\.js\?v=([^"]+)"/);
 assert.ok(versionMatch, "index.html must cache-bust main.js with a ?v= query string");
 const cacheVersion = versionMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -60,9 +60,9 @@ assert.match(readme, /https:\/\/memento\.technoir\.cloud\//);
 assert.match(readme, /The concrete problem/);
 assert.match(readme, /Primary flow/);
 assert.match(readme, /Why the stack is intentionally small/);
-// El README solía llamar a los companions nativos "experimentos retenidos";
-// eso se invirtió el 2026-09-09 -el widget es el producto, la web es su
-// demo- así que lo que hay que comprobar ahora es justo lo contrario.
+// The README used to call the native companions "experimentos retenidos";
+// that was reversed on 2026-09-09 -the widget is the product, the web is its
+// demo- so what must be checked now is exactly the opposite.
 assert.match(readme, /the product/i);
 assert.doesNotMatch(readme, /retained experimental native companions/i);
 
