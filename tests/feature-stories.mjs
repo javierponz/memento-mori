@@ -85,6 +85,6 @@ assert.doesNotMatch(html, /google-analytics|googletagmanager|gtag\(|fbq\(|plausi
 // The web is the demo, the widget is the product: the page must point to the
 // repository so that whoever tries the web can install it.
 assert.match(html, /id="descargar"/);
-assert.match(html, /github\.com\/ponzgpt\/memento-mori/);
+assert.match(html, /github\.com\/javierponz\/memento-mori/);
 
 console.log("feature stories passed");

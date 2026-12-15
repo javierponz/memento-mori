@@ -17,7 +17,7 @@ Production scope and platform labels are documented in [production-readiness.md]
 ### Source Install
 
 ```sh
-git clone https://github.com/ponzgpt/memento-mori.git
+git clone https://github.com/javierponz/memento-mori.git
 cd memento-mori
 ./install.sh
 ```
@@ -71,7 +71,7 @@ Paid distribution should use Stripe checkout on the product site or newsletter l
 ### Source Install
 
 ```sh
-git clone https://github.com/ponzgpt/memento-mori.git
+git clone https://github.com/javierponz/memento-mori.git
 cd memento-mori
 sh installers/macos/install.sh
 ```
@@ -101,7 +101,7 @@ Paid distribution should use Stripe checkout. GitHub Releases can host public so
 ### Source Install
 
 ```powershell
-git clone https://github.com/ponzgpt/memento-mori.git
+git clone https://github.com/javierponz/memento-mori.git
 cd memento-mori
 powershell -ExecutionPolicy Bypass -File installers\windows\install.ps1
 ```
